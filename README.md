@@ -48,7 +48,7 @@ what is served.
 - **`/notices` is a contract.** Ducks in a Row releases from 1.1.0 on link it from
   the Setup Complete and Settings pages, so it may be reworded but never renamed
   or removed.
-- **No prices.** Pricing is shared on request, not published.
+- **Prices are published on `/pricing`** and must match the Paddle catalogue; change both together.
 - **Claims follow the release.** Every claim on the home page is true of the latest public
   release, never of the roadmap. The support period sentence is the one in the product's
   `SECURITY.md`, word for word: change both together.
@@ -80,6 +80,8 @@ what is served.
 | `thanks.html` | Where the list server sends people after they sign up on `/download`; it holds the download link and is not indexed |
 | `notices.html` | The security notices sign up, linked from the product, with the newsletter as an unticked option |
 | `subscribed.html` | Where the list server sends people after they sign up on `/notices`; it says how to confirm and is not indexed |
+| `pricing.html` | The three offers and their public prices; buttons are placeholders until the Paddle links exist |
+| `terms.html`, `refund.html` | The terms of sale and the refund policy, shells until the text arrives |
 | `privacy.html` | The privacy notice, served at `/privacy` and linked from every footer |
 | `acme-for-adcs.html`, `crl-expiry-monitoring.html`, `cert-manager-adcs.html` | The use case pages, linked from the home page and the footer's Use cases column |
 | `robots.txt` | Lets every crawler in and names the sitemap |

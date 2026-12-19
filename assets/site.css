@@ -547,6 +547,7 @@ ul.tiers > li {
 }
 ul.tiers > li:first-child { grid-column: 1 / -1; border-top: 3px solid var(--yellow); }
 ul.tiers p { color: var(--ink-soft); }
+main.page ul.tiers h2 { margin-top: 0; }
 
 @media (min-width: 40rem) {
   ul.tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
