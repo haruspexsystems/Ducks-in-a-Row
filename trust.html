@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1322">
+<title>Trust Centre | Ducks in a Row</title>
+<meta name="description" content="How Ducks in a Row is built, where its data goes, what rights each step needs, how we handle vulnerabilities, how long we support it, and who our suppliers are.">
+<link rel="canonical" href="https://ducksinarow.dev/trust">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ducks in a Row">
+<meta property="og:title" content="Trust Centre | Ducks in a Row">
+<meta property="og:description" content="How Ducks in a Row is built, where its data goes, what rights each step needs, how we handle vulnerabilities, how long we support it, and who our suppliers are.">
+<meta property="og:url" content="https://ducksinarow.dev/trust">
+<meta property="og:image" content="https://ducksinarow.dev/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Ducks in a Row mascot, a winking yellow duck in a knight's helmet, giving a thumbs up.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/duck-128.png" width="30" height="30" alt=""><span translate="no">Ducks in a Row</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="wide"><a href="/#features">Features</a></li>
+        <li class="wide"><a href="/#acme">ACME</a></li>
+        <li class="wide"><a href="/#certificates">Certificates</a></li>
+        <li class="wide"><a href="/#crl">CRL</a></li>
+        <li class="wide"><a href="/#security">Security</a></li>
+        <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/README.md">Docs</a></li>
+        <li class="wide"><a href="https://github.com/haruspexsystems/Ducks-in-a-Row">GitHub</a></li>
+        <li><a class="btn btn-primary btn-small" href="/download">Download</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" class="page">
+<div class="wrap prose">
+<h1>Trust Centre</h1>
+<p class="lead">What a security reviewer asks before an install: how <span translate="no">Ducks in a Row</span> is built, where its data goes, what rights each step needs, how we handle vulnerabilities, how long we support it, and who our suppliers are.</p>
+
+<h2>Architecture</h2>
+<p><span translate="no">Ducks in a Row</span> is one Windows service on a domain joined Windows Server, in front of the Active Directory Certificate Services (ADCS) certificate authority you already run.</p>
+<p>The service serves the dashboard and the ACME endpoints itself, and keeps its records in a SQLite database file on a local disk of the same server.</p>
+<p>It never holds the CA's signing key: the CA signs, and the service only submits.</p>
+</div>
+
+<div class="wrap">
+<figure style="margin:1.5rem 0;overflow-x:auto">
+<svg viewBox="0 0 960 580" role="img" aria-labelledby="arch-title arch-desc" style="display:block;width:100%;min-width:44rem;height:auto">
+<title id="arch-title">How Ducks in a Row connects to the dashboard, its database, the CA and Active Directory</title>
+<desc id="arch-desc">A diagram with the Ducks in a Row server in the middle. Administrators and ACME clients on the left call the service over HTTPS. The service reads and writes its database. On the right, the service calls the certificate authority and reads Active Directory. Below, it calls your mail relay and webhook addresses, the names being validated, and the CRL, OCSP and AIA locations. The list below the picture describes every box and arrow.</desc>
+<defs>
+<marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-soft)"/></marker>
+</defs>
+
+<g transform="translate(40,0)">
+<rect x="250" y="50" width="400" height="400" rx="14" style="fill:none;stroke:var(--ink-soft);stroke-width:1.5;stroke-dasharray:7 5"/>
+<text x="450" y="76" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600"><tspan translate="no">Ducks in a Row</tspan> server</text>
+<text x="450" y="95" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">a domain joined Windows Server</text>
+
+<rect x="275" y="110" width="350" height="170" rx="10" style="fill:var(--band);stroke:var(--yellow);stroke-width:2"/>
+<text x="450" y="148" text-anchor="middle" style="fill:var(--band-ink);font-size:16px;font-weight:600"><tspan translate="no">Ducks in a Row</tspan> service</text>
+<text x="450" y="177" text-anchor="middle" style="fill:var(--band-ink);font-size:14px">ACME endpoints</text>
+<text x="450" y="199" text-anchor="middle" style="fill:var(--band-ink);font-size:14px">Dashboard API and dashboard files</text>
+<text x="450" y="226" text-anchor="middle" style="fill:var(--band-soft);font-size:13px">Runs as the server's computer account</text>
+<text x="450" y="246" text-anchor="middle" style="fill:var(--band-soft);font-size:13px">with no stored credential</text>
+
+<rect x="275" y="340" width="350" height="80" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="450" y="372" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">Database</text>
+<text x="450" y="397" text-anchor="middle" style="fill:var(--ink);font-size:14px">SQLite file <tspan translate="no">ducks.db</tspan> in the data folder</text>
+<line x1="450" y1="282" x2="450" y2="338" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="464" y="316" style="fill:var(--ink-soft);font-size:13px">reads and writes</text>
+</g>
+
+<rect x="5" y="90" width="155" height="86" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="82" y="120" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">Dashboard</text>
+<text x="82" y="142" text-anchor="middle" style="fill:var(--ink);font-size:13px">in an administrator's</text>
+<text x="82" y="160" text-anchor="middle" style="fill:var(--ink);font-size:13px">browser</text>
+<line x1="162" y1="133" x2="313" y2="133" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="226" y="121" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">HTTPS 5001</text>
+<text x="226" y="152" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">Windows sign in</text>
+
+<rect x="5" y="200" width="155" height="70" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="82" y="231" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">ACME clients</text>
+<text x="82" y="252" text-anchor="middle" style="fill:var(--ink);font-size:13px">request certificates</text>
+<line x1="162" y1="235" x2="313" y2="235" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="226" y="223" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">HTTPS 5001</text>
+<text x="226" y="254" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">ACME</text>
+
+<rect x="820" y="100" width="135" height="80" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="887" y="133" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">The CA</text>
+<text x="887" y="155" text-anchor="middle" style="fill:var(--ink);font-size:13px">Microsoft ADCS</text>
+<line x1="667" y1="140" x2="818" y2="140" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="755" y="128" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">DCOM and RPC</text>
+
+<rect x="820" y="210" width="135" height="80" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="887" y="245" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">Active Directory</text>
+<line x1="667" y1="250" x2="818" y2="250" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="755" y="238" text-anchor="middle" style="fill:var(--ink-soft);font-size:13px">reads only</text>
+
+<g transform="translate(40,0)">
+<rect x="243" y="500" width="134" height="64" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="310" y="527" text-anchor="middle" style="fill:var(--ink);font-size:13px">Mail relay and</text>
+<text x="310" y="546" text-anchor="middle" style="fill:var(--ink);font-size:13px">webhook addresses</text>
+<line x1="310" y1="452" x2="310" y2="498" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="318" y="480" style="fill:var(--ink-soft);font-size:13px">SMTP, webhook</text>
+
+<rect x="383" y="500" width="134" height="64" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="450" y="527" text-anchor="middle" style="fill:var(--ink);font-size:13px">Names being</text>
+<text x="450" y="546" text-anchor="middle" style="fill:var(--ink);font-size:13px">validated</text>
+<line x1="450" y1="452" x2="450" y2="498" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="458" y="480" style="fill:var(--ink-soft);font-size:13px">80, 443, DNS</text>
+
+<rect x="523" y="500" width="134" height="64" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="590" y="527" text-anchor="middle" style="fill:var(--ink);font-size:13px">CRL, OCSP and</text>
+<text x="590" y="546" text-anchor="middle" style="fill:var(--ink);font-size:13px">AIA locations</text>
+<line x1="590" y1="452" x2="590" y2="498" marker-end="url(#arch-arrow)" style="stroke:var(--ink-soft);stroke-width:1.5"/>
+<text x="598" y="480" style="fill:var(--ink-soft);font-size:13px">HTTP, LDAP, HTTPS</text>
+</g>
+</svg>
+</figure>
+</div>
+
+<div class="wrap prose">
+<p>How to read the picture: an arrow points from the system that makes a call to the system it calls, and what comes back travels the same connection.</p>
+<ul>
+<li>Administrators open the dashboard in a browser over HTTPS on port 5001 and sign in with Windows Integrated Authentication, and only members of the administrator group are admitted.</li>
+<li>ACME clients reach the service over HTTPS on port 5001 as well.</li>
+<li>The service reads and writes its database, a SQLite file called <code translate="no">ducks.db</code> in the data folder.</li>
+<li>The service calls the CA over DCOM and RPC, on TCP port 135 and then a dynamic port from 49152 to 65535.</li>
+<li>Through those calls it submits requests, collects the certificates the CA signed, reads the CA's database, downloads the CA's certificate chain and asks for revocations.</li>
+<li>The service reads Active Directory for certificate templates, the CA's enrollment record and its own group memberships, with the read access every domain computer already has.</li>
+<li>It never writes to Active Directory.</li>
+<li>The service reaches the CA and Active Directory as the server's computer account, with no stored credential.</li>
+<li>The boxes below the server are the optional outward calls, which the next section lists.</li>
+</ul>
+<p>The source code is published, with its licence terms in <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/LICENSE"><code translate="no">LICENSE</code></a> and <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/LICENSING.md"><code translate="no">LICENSING.md</code></a>, so you can read what the service connects to.</p>
+
+<h2>Where data goes</h2>
+<p>Nothing is sent to Haruspex or any third party. The service talks only to systems you configure:</p>
+<ul>
+<li>the CA,</li>
+<li>Active Directory,</li>
+<li>your mail relay,</li>
+<li>your webhook addresses,</li>
+<li>the CRL and AIA locations of your CAs,</li>
+<li>the OCSP responders your certificates name,</li>
+<li>the names being validated during an ACME challenge, and your own DNS servers for the DNS-01 challenge,</li>
+<li>the addresses of your enrollment services, such as NDES, CEP, CES and web enrollment, and</li>
+<li>its own external address, which it checks the way an ACME client would.</li>
+</ul>
+<p>The software has no telemetry, no update check and no crash reporting, and it never installs updates by itself.</p>
+
+<h3>How to check it yourself</h3>
+<ul>
+<li>Firewall the server so that it can reach only the systems above. The <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/system-requirements.md#network-ports">network ports table</a> gives the port for each one.</li>
+<li>The dashboard sends a content security policy whose <code translate="no">connect-src</code> is <code translate="no">'self'</code>, so your browser lets the dashboard connect to its own address only.</li>
+<li>The same policy allows fonts from its own address only, and images from its own address and inline data.</li>
+<li>The policy has no report address, so a violation of it is not reported anywhere.</li>
+<li>You can read the policy in the <code translate="no">Content-Security-Policy</code> response header, or in <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/src/Certus.Web/Middleware/SecurityHeadersMiddleware.cs"><code translate="no">SecurityHeadersMiddleware.cs</code></a>.</li>
+</ul>
+
+<h3>What this website asks of you</h3>
+<p>The software sends us nothing, but this website does ask for something: the <a href="/download">download form</a> asks for an email address, which we use for security notices, saying what is affected and which release fixes it.</p>
+<p>The <a href="/privacy">privacy notice</a> explains what we keep, and why.</p>
+<p>The installers are also on the <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases/latest">latest release page</a> on GitHub.</p>
+
+<h2>The rights each step needs</h2>
+<p class="lead">Watch. Try. Automate. Take one step at a time, and ask your CA team only for the rights that step needs.</p>
+<table class="plain">
+  <thead>
+    <tr><th scope="col">Step</th><th scope="col">Rights on the CA and its templates</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Watch</td><td>Monitor mode needs <strong>Read</strong> and <strong>Request Certificates</strong> on the CA. It never needs <strong>Enroll</strong> on a template and never needs <strong>Issue and Manage Certificates</strong>.</td></tr>
+    <tr><td>Try</td><td>Full mode adds <strong>Enroll</strong> on the template an ACME client uses.</td></tr>
+    <tr><td>Automate</td><td>The templates your teams may request, with <strong>Enroll</strong> on each. Add <strong>Issue and Manage Certificates</strong> on the CA only if <span translate="no">Ducks in a Row</span> should revoke.</td></tr>
+  </tbody>
+</table>
+<p>A default CA already grants Request Certificates to Authenticated Users.</p>
+<p>Turning issuance on later is a rights grant, a registry value and a restart, never a reinstall.</p>
+<p>The service needs no domain administrator rights, no schema change and no service account, and no rights in Active Directory.</p>
+<p>The CA enforces these rights, not the product, and the setup wizard and the <span translate="no">Settings</span> page check the service's own rights and say which are missing.</p>
+<p>The page <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/ad-and-ca-team-request.md">What to ask your AD and CA team</a> lists every right and has a change request ready to copy, and <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/monitor-mode.md">monitor mode</a> describes the first step.</p>
+
+<h2>Vulnerability handling and reporting</h2>
+<p><span translate="no">Haruspex Systems B.V.</span> is the manufacturer of <span translate="no">Ducks in a Row</span> under the EU Cyber Resilience Act.</p>
+<p>The Act sets duties for handling vulnerabilities (Annex I, Part II), for reporting actively exploited vulnerabilities and severe incidents to ENISA and the coordinator CSIRT (Article 14), and for the support period (Article 13(8)).</p>
+<p>The reporting duties apply from 11 September 2026.</p>
+<h3>Report a vulnerability to us</h3>
+<p>Email <a href="mailto:security@haruspex.systems">security@haruspex.systems</a> with a description of the issue and its impact, the version you tested, clear steps to reproduce, and any proof of concept or logs that help.</p>
+<p>Please do not open a public GitHub issue, discussion or pull request for a suspected vulnerability.</p>
+<p>We aim to acknowledge your report within three working days.</p>
+<p>We practise coordinated disclosure: we agree a disclosure date with you, normally the day the release that fixes your report ships.</p>
+<h3>What we do about it</h3>
+<p>Every vulnerability we fix gets a GitHub Security Advisory on the public repository once the release that fixes it is out, and the release notes name it.</p>
+<p>A release never ships with a known vulnerability of High or Critical severity (CVSS 7.0 or more) in a default installation.</p>
+<p>When a vulnerability in the latest release is fixed, a patch release carrying the fix ships within 30 days of the fix merging, sooner when the risk asks for it.</p>
+<p>From 11 September 2026, if a vulnerability in <span translate="no">Ducks in a Row</span> is being actively exploited, or a severe incident affects the security of the product, we notify ENISA and the Dutch coordinator CSIRT, starting with an early warning within 24 hours of becoming aware.</p>
+<p>When such a vulnerability or incident affects users, we tell them without undue delay through a GitHub Security Advisory, and we do not wait for the fix.</p>
+<p>To be told about fixes, sign up for <a href="/notices">security notices</a>, or watch the repository's security advisories and releases.</p>
+<p>The full text is in <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/SECURITY.md"><code translate="no">SECURITY.md</code></a>, and the process we follow for reporting onward to regulators is in <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/cra-reporting-process.md"><code translate="no">docs/cra-reporting-process.md</code></a>.</p>
+
+<h2>Support period</h2>
+<p><span translate="no">Ducks in a Row</span> receives security fixes until 31 December 2031, at least five years after 1.0.0 became generally available, delivered through upgrades to the latest release, with no backports.</p>
+<p>Security fixes are free to everyone, with or without a support subscription.</p>
+<p>The <span translate="no">Ducks in a Row paid modules</span> have the same support period, which ends on 31 December 2031, and their security fixes are free of charge too.</p>
+
+<h2>Software bill of materials</h2>
+<p>Every release carries a software bill of materials, a file named <code translate="no">Ducks-in-a-Row-&lt;version&gt;.cdx.json</code>, in CycloneDX 1.6 format.</p>
+<p>It is a release asset, listed in the same <code translate="no">SHA256SUMS</code> file as the installers, on the <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases/latest">latest release page</a>. All releases are on the <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases">releases page</a>.</p>
+<p>To check it, compute its SHA-256 and compare the result with the line for that file in <code translate="no">SHA256SUMS</code>:</p>
+<pre translate="no"><code>Get-FileHash .\Ducks-in-a-Row-&lt;version&gt;.cdx.json -Algorithm SHA256</code></pre>
+<h3>What it lists</h3>
+<p>It lists what the installers put on a server: our own assemblies and dashboard, the NuGet packages the published service carries, the npm packages in the dashboard with their hashes, the SQLite library inside the service, and the WiX Toolset parts inside both installers.</p>
+<p>It also lists the ASP.NET Core Hosting Bundle that the setup program embeds, with the .NET and ASP.NET Core runtimes inside it named so that a vulnerability scanner can match them.</p>
+<p>Each build checks the file against the CycloneDX schema.</p>
+<h3>What it leaves out</h3>
+<p>A package the service is built against but does not carry, because the .NET runtime supplies it, is left out and named in the file's metadata.</p>
+<p>Build tooling that the installers do not contain is left out.</p>
+<p>Windows Server and the certificate services components the service needs are listed as prerequisites that are not shipped.</p>
+<p><mark class="draft-gap">DRAFT GAP: the SBOM's known gaps for 1.2.0</mark></p>
+
+<h2>Ownership</h2>
+<p><mark class="draft-gap">DRAFT GAP: ownership statement, waiting for confirmation of the facts</mark></p>
+
+<h2>Suppliers</h2>
+<p>These are our suppliers. They are separate from the ownership statement above.</p>
+<table class="plain">
+  <thead>
+    <tr><th scope="col">Role</th><th scope="col">Supplier</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Source code, releases, discussions and hosting of this website</td><td>GitHub</td></tr>
+    <tr><td>Hosting of our email and of our mailing list server</td><td>Hetzner Online GmbH, Germany</td></tr>
+    <tr><td>Delivery of the emails from our mailing lists</td><td>Lettermint B.V., the Netherlands</td></tr>
+    <tr><td>Timestamps on the signatures of the installers</td><td>a Certum timestamp authority</td></tr>
+    <tr><td>Domain and DNS</td><td><mark class="draft-gap">DRAFT GAP: domain and DNS, supplier to confirm</mark></td></tr>
+    <tr><td>Payments</td><td><mark class="draft-gap">DRAFT GAP: payments, supplier to confirm</mark></td></tr>
+    <tr><td>Direct invoicing</td><td><mark class="draft-gap">DRAFT GAP: direct invoicing, supplier to confirm</mark></td></tr>
+    <tr><td>Advertising</td><td><mark class="draft-gap">DRAFT GAP: advertising, supplier to confirm</mark></td></tr>
+    <tr><td>Code signing certificate</td><td><mark class="draft-gap">DRAFT GAP: code signing certificate, supplier to confirm</mark></td></tr>
+  </tbody>
+</table>
+<p>None of them receives data from your installation.</p>
+<h3>When someone buys</h3>
+<p><mark class="draft-gap">DRAFT GAP: which suppliers see a buyer's details, to confirm</mark></p>
+</div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><img src="/assets/duck-128.png" width="30" height="30" alt=""><span translate="no">Ducks in a Row</span></a>
+        <p>Certificate management and automation for Microsoft ADCS.</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/download">Download</a></li>
+          <li><a href="/notices">Security notices</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases">Releases</a></li>
+          <li><a href="/problems/">Problem types</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Use cases</h2>
+        <ul>
+          <li><a href="/acme-for-adcs">ACME for ADCS</a></li>
+          <li><a href="/crl-expiry-monitoring">CRL expiry monitoring</a></li>
+          <li><a href="/cert-manager-adcs">cert-manager and ADCS</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Documentation</h2>
+        <ul>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/README.md">All documentation</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/quickstart.md">Quickstart</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/kubernetes.md">Kubernetes</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/LICENSING.md">Licensing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li>Questions and help: <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/discussions"><span translate="no">GitHub Discussions</span></a></li>
+          <li>Licensing and support: <a href="mailto:licensing@haruspex.systems">licensing@haruspex.systems</a></li>
+          <li>Feedback and ideas: <a href="mailto:feedback@haruspex.systems">feedback@haruspex.systems</a></li>
+          <li>Security reports: <a href="mailto:security@haruspex.systems">security@haruspex.systems</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p>&copy; 2026 <span translate="no">Haruspex Systems B.V.</span>, Zevenaar, the Netherlands. KVK 42142878.</p>
+      <p>&ldquo;<span translate="no">Ducks in a Row</span>&rdquo; is a trademark of <span translate="no">Haruspex Systems B.V.</span></p>
+      <p>This site sets no cookies and runs no scripts. <a href="/privacy">Privacy notice</a>.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
