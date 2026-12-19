@@ -84,6 +84,7 @@ what is served.
 | `terms.html`, `refund.html` | The terms of sale and the refund policy, shells until the text arrives |
 | `privacy.html` | The privacy notice, served at `/privacy` and linked from every footer |
 | `acme-for-adcs.html`, `crl-expiry-monitoring.html`, `cert-manager-adcs.html` | The use case pages, linked from the home page and the footer's Use cases column |
+| `several-cas.html` | Several CAs in one installation, the Standard tier's capability; every claim backed by the product's `docs/several-cas.md` and `docs/licence.md`, linked from `/pricing` and the footer's Use cases column |
 | `robots.txt` | Lets every crawler in and names the sitemap |
 | `sitemap.xml` | Every indexable address, kept by hand |
 | `problems/index.html` | The list of problem types |
