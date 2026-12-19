@@ -87,19 +87,19 @@ served by one CA cannot be chosen for another.</p>
 templates it serves and a line from its rights check. Adding, disconnecting and repointing a CA
 need no restart.</p>
 <ul>
-  <li><strong>Add a CA</strong> takes three steps. Choose the CA, from the enterprise CAs the
+  <li><strong><span translate="no">Add a CA</span></strong> takes three steps. Choose the CA, from the enterprise CAs the
   card finds in this server's forest or by typing a connection string in the
   <code translate="no">HOST\CA Name</code> form. Choose the templates ACME clients will enrol for
   from it. Then check and add. The new CA starts syncing at once, and the CAs already connected
   carry on undisturbed.</li>
   <li><strong>The add is refused</strong> when the CA is already connected, when it cannot be
   read in time, and when the licence allows no more CAs. The card says which.</li>
-  <li><strong>Disconnect</strong> stops the CA's inventory sync and revocation list watching, and
+  <li><strong><span translate="no">Disconnect</span></strong> stops the CA's inventory sync and revocation list watching, and
   refuses new ACME orders on its templates. Every certificate it issued stays in the inventory
   and can still be revoked from the dashboard. Nothing is deleted, and there is no delete.</li>
   <li><strong>Connect a disconnected CA again</strong> by adding it again. The add recognises the
   CA by the key it signs with and gives it back its own row, history included.</li>
-  <li><strong>Repoint</strong> changes the connection string of a connected CA, for example after
+  <li><strong><span translate="no">Repoint</span></strong> changes the connection string of a connected CA, for example after
   the CA moved to another host. It must reach the same CA, proved by the key the CA signs with. A
   different CA at the new address is refused: disconnect this one and add the other.</li>
 </ul>
@@ -109,8 +109,8 @@ through the setup wizard, and the card offers no disconnect or repoint for it.</
 <h2>The limit</h2>
 <p>The licence file sets how many CAs an installation may connect, and the
 <span translate="no">Licence</span> card on the <span translate="no">Settings</span> page shows
-the number. Standard licences are issued for up to 3 connected CAs. Every connected CA counts, the
-first one included, and a disconnected CA does not. The price is on the
+the number. Standard licences are issued for up to 3 connected CAs.
+The price is on the
 <a href="/pricing">pricing page</a>.</p>
 <p>The free tier connects one installation to one CA, and an installation without a licence that
 covers more also connects one CA. The first CA never depends on the licence: the setup wizard
@@ -141,8 +141,8 @@ documentation</a> has the details.</p>
 </ul>
 
 <h2>Rights on each CA</h2>
-<p>Every right is granted per CA, to the one computer account the server runs as. Ask your CA
-team for the rows once for each CA the installation connects: the
+<p>Every right is granted to the one computer account the server runs as. Ask your CA
+team for the rows on the CA once for each CA the installation connects, and the rest once: the
 <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/ad-and-ca-team-request.md#more-than-one-ca">request
 page</a> lists them.</p>
 <p>A CA that serves no template is synced and watched, and the service sends no certificate
