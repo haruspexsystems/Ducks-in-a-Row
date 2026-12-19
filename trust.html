@@ -45,7 +45,7 @@
 
 <h2>Architecture</h2>
 <p><span translate="no">Ducks in a Row</span> is one Windows service on a domain joined Windows Server, in front of the Active Directory Certificate Services (ADCS) certificate authority you already run.</p>
-<p>The service serves the dashboard and the ACME endpoints itself, and keeps its records in a SQLite database file on a local disk of the same server.</p>
+<p>The service serves the dashboard and the ACME endpoints itself, and keeps its records in a SQLite database file in the data folder on the server.</p>
 <p>It never holds the CA's signing key: the CA signs, and the service only submits.</p>
 </div>
 
@@ -53,7 +53,7 @@
 <figure style="margin:1.5rem 0;overflow-x:auto">
 <svg viewBox="0 0 960 580" role="img" aria-labelledby="arch-title arch-desc" style="display:block;width:100%;min-width:44rem;height:auto">
 <title id="arch-title">How Ducks in a Row connects to the dashboard, its database, the CA and Active Directory</title>
-<desc id="arch-desc">A diagram with the Ducks in a Row server in the middle. Administrators and ACME clients on the left call the service over HTTPS. The service reads and writes its database. On the right, the service calls the certificate authority and reads Active Directory. Below, it calls your mail relay and webhook addresses, the names being validated, and the CRL, OCSP and AIA locations. The list below the picture describes every box and arrow.</desc>
+<desc id="arch-desc">A diagram with the Ducks in a Row server in the middle. Administrators and ACME clients on the left call the service over HTTPS. The service reads and writes its database. On the right, the service calls the certificate authority and reads Active Directory. Below, it calls your mail relay and webhook addresses, the names being validated, and the CRL, OCSP and AIA locations. The list below the picture and the next section describe every box and arrow.</desc>
 <defs>
 <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-soft)"/></marker>
 </defs>
@@ -67,8 +67,8 @@
 <text x="450" y="148" text-anchor="middle" style="fill:var(--band-ink);font-size:16px;font-weight:600"><tspan translate="no">Ducks in a Row</tspan> service</text>
 <text x="450" y="177" text-anchor="middle" style="fill:var(--band-ink);font-size:14px">ACME endpoints</text>
 <text x="450" y="199" text-anchor="middle" style="fill:var(--band-ink);font-size:14px">Dashboard API and dashboard files</text>
-<text x="450" y="226" text-anchor="middle" style="fill:var(--band-soft);font-size:13px">Runs as the server's computer account</text>
-<text x="450" y="246" text-anchor="middle" style="fill:var(--band-soft);font-size:13px">with no stored credential</text>
+<text x="450" y="226" text-anchor="middle" style="fill:var(--band-soft);font-size:13px">Runs as LocalSystem</text>
+<text x="450" y="246" text-anchor="middle" style="fill:var(--band-soft);font-size:13px">the computer account on the network</text>
 
 <rect x="275" y="340" width="350" height="80" rx="10" style="fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.5"/>
 <text x="450" y="372" text-anchor="middle" style="fill:var(--ink);font-size:16px;font-weight:600">Database</text>
@@ -134,10 +134,10 @@
 <li>The service reads and writes its database, a SQLite file called <code translate="no">ducks.db</code> in the data folder.</li>
 <li>The service calls the CA over DCOM and RPC, on TCP port 135 and then a dynamic port from 49152 to 65535.</li>
 <li>Through those calls it submits requests, collects the certificates the CA signed, reads the CA's database, downloads the CA's certificate chain and asks for revocations.</li>
-<li>The service reads Active Directory for certificate templates, the CA's enrollment record and its own group memberships, with the read access every domain computer already has.</li>
+<li>The service reads Active Directory for, among other things, certificate templates, the CA's enrollment record and its own group memberships, with the read access every domain computer already has.</li>
 <li>It never writes to Active Directory.</li>
 <li>The service reaches the CA and Active Directory as the server's computer account, with no stored credential.</li>
-<li>The boxes below the server are the optional outward calls, which the next section lists.</li>
+<li>The boxes below the server are the outward calls, which the next section lists. Most are optional; challenge validation is needed for the challenge types you use.</li>
 </ul>
 <p>The source code is published, with its licence terms in <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/LICENSE"><code translate="no">LICENSE</code></a> and <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/LICENSING.md"><code translate="no">LICENSING.md</code></a>, so you can read what the service connects to.</p>
 
@@ -158,7 +158,7 @@
 
 <h3>How to check it yourself</h3>
 <ul>
-<li>Firewall the server so that it can reach only the systems above. The <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/system-requirements.md#network-ports">network ports table</a> gives the port for each one.</li>
+<li>Firewall the server so that it can reach only the systems above. The <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/system-requirements.md#network-ports">network ports table</a> gives the ports for the CA, challenge validation, the CRL, OCSP and AIA locations, mail and webhooks.</li>
 <li>The dashboard sends a content security policy whose <code translate="no">connect-src</code> is <code translate="no">'self'</code>, so your browser lets the dashboard connect to its own address only.</li>
 <li>The same policy allows fonts from its own address only, and images from its own address and inline data.</li>
 <li>The policy has no report address, so a violation of it is not reported anywhere.</li>
@@ -209,10 +209,10 @@
 <h2>Support period</h2>
 <p><span translate="no">Ducks in a Row</span> receives security fixes until 31 December 2031, at least five years after 1.0.0 became generally available, delivered through upgrades to the latest release, with no backports.</p>
 <p>Security fixes are free to everyone, with or without a support subscription.</p>
-<p>The <span translate="no">Ducks in a Row paid modules</span> have the same support period, which ends on 31 December 2031, and their security fixes are free of charge too.</p>
+<p>The <span translate="no">Ducks in a Row</span> paid modules have the same support period, which ends on 31 December 2031, and their security fixes are free of charge too.</p>
 
 <h2>Software bill of materials</h2>
-<p>Every release carries a software bill of materials, a file named <code translate="no">Ducks-in-a-Row-&lt;version&gt;.cdx.json</code>, in CycloneDX 1.6 format.</p>
+<p>Every release from 1.0.0 on carries a software bill of materials, a file named <code translate="no">Ducks-in-a-Row-&lt;version&gt;.cdx.json</code>, in CycloneDX 1.6 format.</p>
 <p>It is a release asset, listed in the same <code translate="no">SHA256SUMS</code> file as the installers, on the <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases/latest">latest release page</a>. All releases are on the <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases">releases page</a>.</p>
 <p>To check it, compute its SHA-256 and compare the result with the line for that file in <code translate="no">SHA256SUMS</code>:</p>
 <pre translate="no"><code>Get-FileHash .\Ducks-in-a-Row-&lt;version&gt;.cdx.json -Algorithm SHA256</code></pre>
