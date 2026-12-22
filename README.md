@@ -94,7 +94,7 @@ what is served.
 | `thanks.html` | Where the list server sends people after they sign up on `/download`; it holds the download link and is not indexed |
 | `notices.html` | The security notices sign up, linked from the product, with the newsletter as an unticked option |
 | `subscribed.html` | Where the list server sends people after they sign up on `/notices`; it says how to confirm and is not indexed |
-| `pricing.html` | The three offers and their public prices; the support subscription's button opens `/buy` |
+| `pricing.html` | The three offers and their public prices; the buttons for the support subscription and for Standard open `/buy` |
 | `terms.html`, `refund.html` | The terms of sale and the refund policy, shells until the text arrives |
 | `buy.html` | The buy page, served at `/buy`: loads Paddle.js and opens Paddle's overlay checkout for the price named by `?item=`; not indexed |
 | `purchased.html` | The thank-you page, served at `/purchased`: where Paddle sends a buyer after payment; not indexed |
