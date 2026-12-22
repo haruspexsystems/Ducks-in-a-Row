@@ -1,4 +1,5 @@
-/* One stylesheet for every page. No scripts and no third party requests: both fonts are
+/* One stylesheet for every page. No scripts and no third party requests, except on the buy page,
+   which loads Paddle's checkout script: both fonts are
    self hosted from /assets/fonts under the SIL Open Font License (the licence files sit
    beside them). The text face is Inter, the European Commission's web typeface (Europa
    Component Library v5), so the site reads like the CRA pages its visitors already know;
