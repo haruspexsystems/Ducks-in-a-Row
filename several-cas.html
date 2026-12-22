@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1322">
+<title>Several CAs in one installation | Ducks in a Row</title>
+<meta name="description" content="Connect several issuing ADCS CAs in one forest to one Ducks in a Row installation: one inventory, one alert configuration and one dashboard.">
+<link rel="canonical" href="https://ducksinarow.dev/several-cas">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ducks in a Row">
+<meta property="og:title" content="Several CAs in one installation | Ducks in a Row">
+<meta property="og:description" content="Connect several issuing ADCS CAs in one forest to one Ducks in a Row installation: one inventory, one alert configuration and one dashboard.">
+<meta property="og:url" content="https://ducksinarow.dev/several-cas">
+<meta property="og:image" content="https://ducksinarow.dev/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Ducks in a Row mascot, a winking yellow duck in a knight's helmet, giving a thumbs up.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/duck-128.png" width="30" height="30" alt=""><span translate="no">Ducks in a Row</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="wide"><a href="/#features">Features</a></li>
+        <li class="wide"><a href="/#acme">ACME</a></li>
+        <li class="wide"><a href="/#certificates">Certificates</a></li>
+        <li class="wide"><a href="/#crl">CRL</a></li>
+        <li class="wide"><a href="/#security">Security</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/README.md">Docs</a></li>
+        <li class="wide"><a href="https://github.com/haruspexsystems/Ducks-in-a-Row">GitHub</a></li>
+        <li><a class="btn btn-primary btn-small" href="/download">Download</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" class="page">
+<div class="wrap prose">
+<p class="pill light"><span>Several CAs</span></p>
+<h1>Several issuing CAs in one installation</h1>
+<p class="lead">An estate that has been tidied up often has more than one issuing CA under an
+offline root. With Standard, one <span translate="no">Ducks in a Row</span> server connects to
+several issuing CAs in its own forest and gives them one inventory, one alert configuration and
+one dashboard.</p>
+<div class="cta">
+  <a class="btn btn-primary" href="/pricing">See pricing</a>
+  <a class="btn btn-quiet" href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/several-cas.md">Read the documentation</a>
+</div>
+
+<h2>What you get</h2>
+<ul>
+  <li><strong>One inventory.</strong> The certificate list has a CA column and filters by CA,
+  and each certificate's page names the CA that issued it. A disconnected CA's certificates stay
+  in the list under its name.</li>
+  <li><strong>One alert configuration.</strong> Recipients, thresholds and the webhook are set
+  once. An expiry alert names each certificate's CA, and a warning about a CA's own revocation
+  list names that CA. See <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/alerts.md">expiry
+  alerts</a>.</li>
+  <li><strong>One dashboard,</strong> with one external URL and one administrator group. The
+  <span translate="no">Service rights</span> and <span translate="no">CA certificates</span>
+  cards on the <span translate="no">Settings</span> page show one block per CA.</li>
+  <li><strong>One warning for a shared root.</strong> Two issuing CAs signed by one root
+  normally name the same root revocation list. One installation connected to both records it once
+  and sends one warning at each step, not one per CA.</li>
+  <li><strong>CAs that do not hold each other up.</strong> Each CA's inventory sync and
+  revocation list watching run on their own, so a CA that is slow or does not answer holds up
+  neither for the other CAs. A few actions do wait for a slow CA, and the documentation lists
+  them.</li>
+</ul>
+
+<h2>One ACME directory URL, one CA per template</h2>
+<p>Each template you expose over ACME is served by exactly one CA, the one you chose it for. The
+directory URL does not change:</p>
+<pre translate="no"><code>https://your-server:5001/acme/&lt;template&gt;/directory</code></pre>
+<p>An ACME client picks the CA by picking the template, and needs no other setting. Where two CAs
+publish the same template, you choose which of them serves it over ACME, and a template already
+served by one CA cannot be chosen for another.</p>
+
+<h2>Add, disconnect and repoint a CA while the service runs</h2>
+<p>The <span translate="no">Certificate authorities</span> card on the
+<span translate="no">Settings</span> page lists every connected CA with its inventory sync, the
+templates it serves and a line from its rights check. Adding, disconnecting and repointing a CA
+need no restart.</p>
+<ul>
+  <li><strong><span translate="no">Add a CA</span></strong> takes three steps. Choose the CA, from the enterprise CAs the
+  card finds in this server's forest or by typing a connection string in the
+  <code translate="no">HOST\CA Name</code> form. Choose the templates ACME clients will enrol for
+  from it. Then check and add. The new CA starts syncing at once, and the CAs already connected
+  carry on undisturbed.</li>
+  <li><strong>The add is refused</strong> when the CA is already connected, when it cannot be
+  read in time, and when the licence allows no more CAs. The card says which.</li>
+  <li><strong><span translate="no">Disconnect</span></strong> stops the CA's inventory sync and revocation list watching, and
+  refuses new ACME orders on its templates. Every certificate it issued stays in the inventory
+  and can still be revoked from the dashboard. Nothing is deleted, and there is no delete.</li>
+  <li><strong>Connect a disconnected CA again</strong> by adding it again. The add recognises the
+  CA by the key it signs with and gives it back its own row, history included.</li>
+  <li><strong><span translate="no">Repoint</span></strong> changes the connection string of a connected CA, for example after
+  the CA moved to another host. It must reach the same CA, proved by the key the CA signs with. A
+  different CA at the new address is refused: disconnect this one and add the other.</li>
+</ul>
+<p>The first CA is the one the setup wizard connects. It belongs to setup, so it is changed
+through the setup wizard, and the card offers no disconnect or repoint for it.</p>
+
+<h2>The limit</h2>
+<p>The licence file sets how many CAs an installation may connect, and the
+<span translate="no">Licence</span> card on the <span translate="no">Settings</span> page shows
+the number. Standard licences are issued for up to 3 connected CAs.
+The price is on the
+<a href="/pricing">pricing page</a>.</p>
+<p>The free tier connects one installation to one CA, and an installation without a licence that
+covers more also connects one CA. The first CA never depends on the licence: the setup wizard
+connects it whatever the licence says.</p>
+<h3>At the limit</h3>
+<p>At the limit, <span translate="no">Add a CA</span> answers at once instead of opening, and
+says how many CAs are connected and how many the installation may connect. If the count changed
+while the flow was open, the add itself is refused. The refusal is a
+<a href="/problems/ca-capacity-reached">documented problem type</a>.</p>
+<h3>When the licence lapses</h3>
+<p>Nothing happens to the CAs already connected. Each keeps syncing, alerting and issuing, and
+ACME clients keep their URLs. Only adding a CA is refused until a licence covers it again, and a
+renewed licence admits the add again with no restart. Connecting a disconnected CA again counts as
+an add, so it is refused too, and the disconnect confirmation says so beforehand. Repointing a CA
+is never refused by the licence. The
+<a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/licence.md#several-cas">licence
+documentation</a> has the details.</p>
+
+<h2>What has been tested, and what has not</h2>
+<ul>
+  <li>What has been tested is one installation with two CAs connected, a root CA and an issuing
+  CA it signed, on Windows Server 2019.</li>
+  <li>The number a licence allows is what the licence allows. It is not a statement of how many
+  CAs have been tested.</li>
+  <li>The server must be domain joined in the forest of the CAs it connects, so one installation
+  serves CAs in its own forest. A CA in another forest is not a supported or tested
+  arrangement.</li>
+</ul>
+
+<h2>Rights on each CA</h2>
+<p>Every right is granted to the one computer account the server runs as. Ask your CA
+team for the rows on the CA once for each CA the installation connects, and the rest once: the
+<a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/ad-and-ca-team-request.md#more-than-one-ca">request
+page</a> lists them.</p>
+<p>A CA that serves no template is synced and watched, and the service sends no certificate
+request to it. The product does not refuse such a request, though. For a CA that must never be
+written to, the documentation recommends a separate installation in
+<a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/several-cas.md#the-ot-pattern">monitor
+mode</a>.</p>
+
+<h2>One installation per CA</h2>
+<p>The other arrangement is one installation per issuing CA, each with its own server, data
+folder, database, settings and dashboard. It is how CAs in separate forests are covered. The
+installations never talk to each other, so there is no single inventory, alert configuration or
+dashboard, and alert recipients and ACME directory URLs are set once per installation. See
+<a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/several-cas.md#one-installation-per-issuing-ca">one
+installation per issuing CA</a>.</p>
+
+<h2>Known limits</h2>
+<ul>
+  <li>No CA can be added while the first CA does not answer, because an add reads the first CA
+  too, to rule out connecting the same CA twice.</li>
+  <li>The counts on the <span translate="no">Overview</span> page cover every CA together. The CA
+  filter is on the <span translate="no">Inventory</span> page.</li>
+  <li>A CA renewed with a new key can come back as a new CA, when the new key was never
+  recorded.</li>
+  <li>Two CAs can show the same name, because nothing refuses a second CA whose name reads like
+  one already connected.</li>
+</ul>
+<p>The documentation lists
+<a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/several-cas.md#known-limits">every
+known limit</a>.</p>
+<p class="meta"><a href="/">What else <span translate="no">Ducks in a Row</span> does</a></p>
+</div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><img src="/assets/duck-128.png" width="30" height="30" alt=""><span translate="no">Ducks in a Row</span></a>
+        <p>Certificate management and automation for Microsoft ADCS.</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/download">Download</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/notices">Security notices</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/releases">Releases</a></li>
+          <li><a href="/problems/">Problem types</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Use cases</h2>
+        <ul>
+          <li><a href="/acme-for-adcs">ACME for ADCS</a></li>
+          <li><a href="/crl-expiry-monitoring">CRL expiry monitoring</a></li>
+          <li><a href="/cert-manager-adcs">cert-manager and ADCS</a></li>
+          <li><a href="/several-cas">Several CAs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Documentation</h2>
+        <ul>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/README.md">All documentation</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/quickstart.md">Quickstart</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/docs/kubernetes.md">Kubernetes</a></li>
+          <li><a href="https://github.com/haruspexsystems/Ducks-in-a-Row/blob/main/LICENSING.md">Licensing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li>Questions and help: <a href="https://github.com/haruspexsystems/Ducks-in-a-Row/discussions"><span translate="no">GitHub Discussions</span></a></li>
+          <li>Licensing and support: <a href="mailto:licensing@haruspex.systems">licensing@haruspex.systems</a></li>
+          <li>Feedback and ideas: <a href="mailto:feedback@haruspex.systems">feedback@haruspex.systems</a></li>
+          <li>Security reports: <a href="mailto:security@haruspex.systems">security@haruspex.systems</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p>&copy; 2026 <span translate="no">Haruspex Systems B.V.</span>, Zevenaar, the Netherlands. KVK 42142878.</p>
+      <p>&ldquo;<span translate="no">Ducks in a Row</span>&rdquo; is a trademark of <span translate="no">Haruspex Systems B.V.</span></p>
+      <p>This site sets no cookies and runs no scripts. <a href="/privacy">Privacy notice</a>.</p>
+      <p><a href="/terms">Terms of sale</a>. <a href="/refund">Refund policy</a>.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
