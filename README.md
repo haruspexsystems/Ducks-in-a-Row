@@ -20,10 +20,10 @@ what is served.
   JSON-LD block, no `<script` element is allowed on the site, and no other page may load
   a script.
 - **Every request stays on this domain, with one exception.** Fonts and images are served from
-  `/assets`, never from a font service or a CDN. The one request off the domain is
-  Paddle.js, loaded from `cdn.paddle.com` by `buy.html` alone: Paddle's documentation says
-  to always load it directly from there. No other page may make a request off the domain.
-  The site sets no Content Security Policy, and none is to be added. The text face is Inter, the European
+  `/assets`, never from a font service or a CDN. The one exception is the buy page: it loads
+  Paddle.js from `cdn.paddle.com`, as Paddle's documentation says to, and Paddle's script then makes
+  its own requests, which are not yet measured (see the gap in `privacy.html`). No other page may make a
+  request off the domain. The site sets no Content Security Policy, and none is to be added. The text face is Inter, the European
   Commission's web typeface, as a variable font with the latin, latin-ext, greek and
   cyrillic subsets, enough for every official EU language (from
   `@fontsource-variable/inter` 5.3.0); code and labels use JetBrains Mono, latin
