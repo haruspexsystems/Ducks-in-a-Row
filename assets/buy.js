@@ -13,7 +13,10 @@
   "use strict";
 
   const TOKEN = "DRAFT-GAP-live-client-side-token";
-  const PRICES = { support: "DRAFT-GAP-live-price-id-support" };
+  const PRICES = {
+    support: "DRAFT-GAP-live-price-id-support",
+    standard: "DRAFT-GAP-live-price-id-standard",
+  };
 
   const SUCCESS_URL = "https://ducksinarow.dev/purchased";
 
