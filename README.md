@@ -82,6 +82,7 @@ what is served.
 | `subscribed.html` | Where the list server sends people after they sign up on `/notices`; it says how to confirm and is not indexed |
 | `privacy.html` | The privacy notice, served at `/privacy` and linked from every footer |
 | `acme-for-adcs.html`, `crl-expiry-monitoring.html`, `cert-manager-adcs.html` | The use case pages, linked from the home page and the footer's Use cases column |
+| `trust.html` | The Trust Centre, served at `/trust`: architecture, where data goes, the rights each step needs, vulnerability handling, the support period, the SBOM, ownership and suppliers |
 | `robots.txt` | Lets every crawler in and names the sitemap |
 | `sitemap.xml` | Every indexable address, kept by hand |
 | `problems/index.html` | The list of problem types |
